@@ -1,0 +1,193 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Scaergus Protocol Public API",
+    "version": "1.0.0",
+    "summary": "Privacy-first AI agent discovery, local browser redaction metadata, and Solana Mainnet SPL software entitlement endpoints.",
+    "description": "Public HTTP API served at https://scaergus.xyz. In Private Mode, raw inputs are redacted locally in browser memory via Scaergus Shield before calling discovery or integrated execution routes.",
+    "contact": {
+      "name": "Scaergus Core",
+      "url": "https://github.com/scaergus/scaergus"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/scaergus/scaergus/blob/main/LICENSE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://scaergus.xyz",
+      "description": "Production Cloudflare Edge Runtime"
+    }
+  ],
+  "paths": {
+    "/api/agents": {
+      "get": {
+        "operationId": "listCatalogAgents",
+        "summary": "List verified AI agents and integrated Scaergus runtimes",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Optional lexical filter across agent name, summary, capabilities, and category."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Category filter (Research, Development, Security, Web3, Finance, Data, Automation, Creative, Marketing, Productivity)."
+          },
+          {
+            "name": "productType",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Filter by integrated_agent, external_saas, open_source, or developer_framework."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified catalog agent list with provenance URLs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["agents", "total"],
+                  "properties": {
+                    "total": { "type": "integer" },
+                    "agents": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/CatalogAgent" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{slug}": {
+      "get": {
+        "operationId": "getCatalogAgentBySlug",
+        "summary": "Retrieve full metadata and provenance links for a single catalog agent",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detailed agent record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["agent"],
+                  "properties": {
+                    "agent": { "$ref": "#/components/schemas/CatalogAgent" }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agent slug not found"
+          }
+        }
+      }
+    },
+    "/api/discover": {
+      "post": {
+        "operationId": "discoverAgentsForTask",
+        "summary": "Rank catalog agents for a sanitized task description using 128d hybrid embeddings",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["query"],
+                "properties": {
+                  "query": { "type": "string", "minLength": 2, "maxLength": 4000 },
+                  "privacyMode": { "type": "string", "enum": ["private", "standard"], "default": "private" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Grounded agent recommendations with privacy trade-off notes",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/access": {
+      "get": {
+        "operationId": "getAccessEntitlement",
+        "summary": "Inspect Solana Mainnet SPL token configuration, tier thresholds, and daily software quota",
+        "responses": {
+          "200": {
+            "description": "Resolved tier and Solana Mainnet SPL token configuration",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AccessEntitlementResponse" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CatalogAgent": {
+        "type": "object",
+        "required": ["slug", "name", "category", "productType", "summary", "officialUrl"],
+        "properties": {
+          "slug": { "type": "string" },
+          "name": { "type": "string" },
+          "category": { "type": "string" },
+          "productType": { "type": "string" },
+          "summary": { "type": "string" },
+          "officialUrl": { "type": "string", "format": "uri" },
+          "pricingUrl": { "type": ["string", "null"], "format": "uri" },
+          "privacyPolicyUrl": { "type": ["string", "null"], "format": "uri" },
+          "capabilities": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "AccessEntitlementResponse": {
+        "type": "object",
+        "required": ["holderAccessEnabled", "activeTier", "tokenConfig"],
+        "properties": {
+          "holderAccessEnabled": { "type": "boolean" },
+          "activeTier": { "type": "string", "enum": ["PUBLIC", "NODE", "NEXUS", "SOVEREIGN"] },
+          "tokenConfig": {
+            "type": "object",
+            "required": ["chainId", "chainExplorerUrl", "tokenSymbol", "tokenDecimals"],
+            "properties": {
+              "holderAccessEnabled": { "type": "boolean" },
+              "tokenContractAddress": { "type": "string" },
+              "chainId": { "type": "integer", "example": 101 },
+              "chainExplorerUrl": { "type": "string", "format": "uri" },
+              "tokenSymbol": { "type": "string", "example": "SCAGUS" },
+              "tokenDecimals": { "type": "integer", "example": 6 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

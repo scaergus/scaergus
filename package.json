@@ -1,0 +1,47 @@
+{
+  "name": "scaergus-sdk",
+  "version": "1.0.0",
+  "description": "Scaergus Core TypeScript SDK: deterministic local PII and secret redaction (Scaergus Shield), 128-dim hybrid discovery embeddings, SSRF guards, and Solana Mainnet SPL onchain quota primitives.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "openapi",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "homepage": "https://scaergus.xyz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/scaergus/scaergus.git"
+  },
+  "bugs": {
+    "url": "https://github.com/scaergus/scaergus/issues"
+  },
+  "engines": {
+    "node": ">=20.18.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.4"
+  }
+}
